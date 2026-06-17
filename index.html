@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decoding the Hook: The Ultimate Guide to Phishing</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config for Custom Palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        neutralBg: '#F7F5F0',
+                        neutralSurface: '#FFFFFF',
+                        textMain: '#1F2937',
+                        textMuted: '#4B5563',
+                        accentRed: '#EF4444',
+                        accentOrange: '#F97316',
+                        accentBlue: '#2563EB',
+                        safeGreen: '#10B981',
+                        borderSubtle: '#E5E7EB'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Embedded CSS for Chart Containers and specific layout needs */
+        body {
+            background-color: #F7F5F0;
+            color: #1F2937;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 450px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+
+        /* Interactive Email Highlight Styles */
+        .email-highlight {
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            border-bottom: 2px dashed #EF4444;
+            background-color: rgba(239, 68, 68, 0.1);
+            padding: 0 4px;
+            border-radius: 2px;
+        }
+
+        .email-highlight:hover, .email-highlight.active {
+            background-color: rgba(239, 68, 68, 0.3);
+            font-weight: 600;
+        }
+
+        .url-part {
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .url-part:hover, .url-part.active {
+            background-color: #E5E7EB;
+        }
+
+        /* Hide scrollbar for cleaner look in tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-textMain leading-relaxed selection:bg-accentOrange selection:text-white">
+
+    <!-- Chosen Palette: Warm Neutrals with Alert Accents (Beige/Off-white bg, Slate text, Red/Orange/Blue accents) -->
+    
+    <!-- Application Structure Plan: 
+        1. Hero Section: Establish the tone, introduce the topic (Phishing).
+        2. The Threat Landscape (Data): Use Chart.js to show the scale and financial impact, setting the stage for why this matters.
+        3. Anatomy of a Fake Email (Interactive): A simulated email client where users click on red flags to reveal educational context. Best for experiential learning.
+        4. Deciphering the URL (Interactive): A breakdown of a fraudulent URL. Crucial for technical literacy.
+        5. The Psychology of the Click (Cards): Qualitative insights into why phishing works (Urgency, Fear, Greed).
+        6. Presentation Kit (Interactive Tabs): Specific, requested content for speakers to make presentations active. Tabbed to prevent information overload.
+    -->
+
+    <!-- Visualization & Content Choices: 
+        - Attack Trends -> Line Chart (Chart.js) -> Shows exponential growth -> Easy to grasp scale.
+        - Email Red Flags -> Interactive HTML mock-up with JS toggle -> Replicates real-world scenario better than a static list.
+        - URL Analysis -> Text segment breakdown with JS hover/click -> Demystifies web addresses visually.
+        - Presentation Topics -> Tabbed interface -> Organizes distinct presentation ideas clearly.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Using Unicode and CSS shapes for visuals. -->
+
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-neutralSurface/90 backdrop-blur-md border-b border-borderSubtle z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-accentBlue">&#127907; DecodeTheHook</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#threat" class="text-sm font-semibold text-textMuted hover:text-accentBlue transition">The Threat</a>
+                    <a href="#email-anatomy" class="text-sm font-semibold text-textMuted hover:text-accentBlue transition">Fake Emails</a>
+                    <a href="#url-anatomy" class="text-sm font-semibold text-textMuted hover:text-accentBlue transition">Fraudulent Sites</a>
+                    <a href="#presentation-kit" class="text-sm font-semibold bg-accentBlue text-white px-4 py-2 rounded-full hover:bg-blue-700 transition">Presentation Kit</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+        <p class="text-accentOrange font-semibold tracking-wide uppercase mb-3">Cybersecurity Deep Dive</p>
+        <h1 class="text-5xl md:text-7xl font-bold font-serif mb-6 leading-tight">
+            Recognizing the <span class="text-accentRed border-b-4 border-accentRed">Bait.</span>
+        </h1>
+        <p class="text-xl md:text-2xl text-textMuted max-w-3xl mx-auto mb-10">
+            Phishing remains the world's most prevalent cyber threat. Learn to identify fraudulent emails, dissect malicious websites, and equip yourself with the knowledge to stop attacks before they start.
+        </p>
+        <div class="flex justify-center gap-4">
+            <a href="#email-anatomy" class="bg-textMain text-white px-8 py-4 rounded-lg font-semibold hover:bg-black transition shadow-lg">Start Analyzing</a>
+            <a href="#presentation-kit" class="bg-white text-textMain border border-borderSubtle px-8 py-4 rounded-lg font-semibold hover:bg-gray-50 transition shadow-sm">Get Slide Topics</a>
+        </div>
+    </header>
+
+    <!-- Section 1: The Threat Landscape -->
+    <section id="threat" class="py-20 bg-white border-y border-borderSubtle">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold font-serif mb-4">The Scale of the Deception</h2>
+                <p class="text-lg text-textMuted max-w-2xl mx-auto">
+                    This section illustrates the overwhelming volume of phishing attempts globally. The data below represents the estimated millions of unique phishing sites detected annually, highlighting the exponential growth of this threat vector.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 items-center">
+                <div class="lg:col-span-2 bg-neutralBg p-6 rounded-2xl border border-borderSubtle shadow-inner">
+                    <!-- Chart Container -->
+                    <div class="chart-container">
+                        <canvas id="phishingTrendChart"></canvas>
+                    </div>
+                </div>
+                <div class="space-y-8">
+                    <div class="border-l-4 border-accentOrange pl-6">
+                        <p class="text-sm text-textMuted font-semibold uppercase">Global Daily Average</p>
+                        <p class="text-4xl font-bold text-textMain mt-1">3.4 Billion</p>
+                        <p class="text-base text-textMuted mt-2">Fake emails sent every single day globally.</p>
+                    </div>
+                    <div class="border-l-4 border-accentRed pl-6">
+                        <p class="text-sm text-textMuted font-semibold uppercase">Financial Impact (2023)</p>
+                        <p class="text-4xl font-bold text-textMain mt-1">$52 Million</p>
+                        <p class="text-base text-textMuted mt-2">Average cost of a data breach originating from compromised credentials.</p>
+                    </div>
+                    <div class="border-l-4 border-accentBlue pl-6">
+                        <p class="text-sm text-textMuted font-semibold uppercase">Primary Target</p>
+                        <p class="text-4xl font-bold text-textMain mt-1">Human Emotion</p>
+                        <p class="text-base text-textMuted mt-2">90% of successful cyberattacks begin with a psychologically manipulative email.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Interactive Email Anatomy -->
+    <section id="email-anatomy" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12 md:flex justify-between items-end">
+                <div class="max-w-2xl">
+                    <h2 class="text-3xl md:text-4xl font-bold font-serif mb-4">Anatomy of a Phishing Email</h2>
+                    <p class="text-lg text-textMuted">
+                        Interact with the simulated email below. <strong class="text-accentRed">Click on the highlighted text</strong> to uncover the hidden red flags that cybercriminals use to deceive victims.
+                    </p>
+                </div>
+                <div class="mt-4 md:mt-0 text-sm font-semibold text-accentOrange bg-orange-100 px-4 py-2 rounded-full inline-block">
+                    &#128070; Interactive Module
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- Mock Email Client -->
+                <div class="lg:col-span-3 bg-white rounded-xl shadow-lg border border-borderSubtle overflow-hidden">
+                    <!-- Email Header -->
+                    <div class="bg-gray-100 border-b border-borderSubtle p-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                        </div>
+                        <div class="text-sm">
+                            <div class="flex mb-1">
+                                <span class="w-16 text-textMuted font-semibold">From:</span>
+                                <span class="email-highlight" data-flag="sender">Security Team &lt;alerts@paypa1-security-update.com&gt;</span>
+                            </div>
+                            <div class="flex mb-1">
+                                <span class="w-16 text-textMuted font-semibold">To:</span>
+                                <span>undisclosed-recipients:;</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-16 text-textMuted font-semibold">Subject:</span>
+                                <span class="email-highlight font-bold" data-flag="urgency">URGENT: Your account will be suspended in 24 hours</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Email Body -->
+                    <div class="p-8 text-base">
+                        <p class="mb-4"><span class="email-highlight" data-flag="greeting">Dear Customer,</span></p>
+                        
+                        <p class="mb-4">We have detected unusual login activity on your account from an unrecognized device in Moscow, Russia.</p>
+                        
+                        <p class="mb-6">To protect your funds and prevent immediate suspension of your services, you must verify your identity <span class="email-highlight" data-flag="urgency">immediately</span>.</p>
+                        
+                        <div class="text-center mb-6">
+                            <span class="email-highlight inline-block bg-accentBlue text-white px-6 py-3 rounded font-bold hover:bg-blue-700 transition" data-flag="link">
+                                CLICK HERE TO VERIFY ACCOUNT
+                            </span>
+                        </div>
+                        
+                        <p class="text-sm text-textMuted mb-4">If you do not complete this step, your account will be locked and you will be charged a $50 reinstatement fee.</p>
+                        
+                        <p class="text-sm text-textMuted">Sincerely,<br>The Customer Support Team</p>
+                        
+                        <hr class="my-4 border-borderSubtle">
+                        <p class="text-xs text-textMuted"><span class="email-highlight" data-flag="attachment">&#128206; attached: invoice_overdue_notice.zip (1.2 MB)</span></p>
+                    </div>
+                </div>
+
+                <!-- Explanation Panel -->
+                <div class="lg:col-span-2 bg-neutralSurface p-8 rounded-xl border-2 border-accentBlue shadow-xl relative">
+                    <div class="absolute -top-4 left-8 bg-accentBlue text-white px-4 py-1 rounded-full text-sm font-bold uppercase tracking-wider">
+                        Analysis Engine
+                    </div>
+                    
+                    <div id="default-analysis" class="h-full flex flex-col justify-center items-center text-center opacity-100 transition-opacity duration-300">
+                        <div class="text-6xl mb-4 text-gray-300">&#128269;</div>
+                        <h3 class="text-xl font-bold mb-2">Awaiting Input</h3>
+                        <p class="text-textMuted">Click on any dashed highlighted element in the email to analyze the red flag.</p>
+                    </div>
+
+                    <div id="active-analysis" class="hidden h-full flex-col justify-center opacity-0 transition-opacity duration-300">
+                        <div id="analysis-icon" class="text-4xl mb-4"></div>
+                        <h3 id="analysis-title" class="text-2xl font-bold font-serif mb-3 text-accentRed"></h3>
+                        <p id="analysis-desc" class="text-lg leading-relaxed text-textMain mb-4"></p>
+                        <div class="bg-red-50 p-4 rounded border-l-4 border-accentRed text-sm text-red-900 font-medium" id="analysis-tip">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Dissecting the Fraudulent URL -->
+    <section id="url-anatomy" class="py-20 bg-neutralMain border-y border-borderSubtle">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold font-serif mb-4">The Website Red Flags</h2>
+                <p class="text-lg text-textMuted max-w-2xl mx-auto">
+                    A malicious website relies on you glancing quickly and trusting the layout. The real truth is hidden in the URL structure. Hover or tap parts of the URL below to analyze them.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-md p-8 border border-borderSubtle max-w-4xl mx-auto">
+                
+                <!-- URL Display -->
+                <div class="bg-gray-100 p-4 rounded-lg font-mono text-lg md:text-2xl break-all flex flex-wrap gap-1 mb-8 border border-gray-300">
+                    <span class="url-part text-safeGreen font-bold" data-target="protocol">https://</span>
+                    <span class="url-part text-textMuted" data-target="subdomain">login.secure-auth.</span>
+                    <span class="url-part text-accentRed font-bold border-b-2 border-accentRed" data-target="domain">paypai</span>
+                    <span class="url-part text-textMuted font-bold" data-target="tld">.com</span>
+                    <span class="url-part text-gray-400" data-target="path">/webapps/mpp/home</span>
+                </div>
+
+                <!-- Detail Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="url-details">
+                    <!-- Protocol -->
+                    <div class="url-card p-6 rounded-xl border border-borderSubtle bg-neutralSurface transition-all" id="card-protocol">
+                        <h4 class="font-bold text-safeGreen mb-2 flex items-center gap-2">&#128274; Protocol</h4>
+                        <p class="text-sm text-textMuted">The 's' in HTTPS means the connection is encrypted. <strong class="text-textMain">However</strong>, scammers easily obtain free SSL certificates. HTTPS does NOT mean the site itself is legitimate, only that your connection to the scammer is secure.</p>
+                    </div>
+                    
+                    <!-- Subdomain -->
+                    <div class="url-card p-6 rounded-xl border border-borderSubtle bg-neutralSurface transition-all" id="card-subdomain">
+                        <h4 class="font-bold text-textMain mb-2 flex items-center gap-2">&#128194; Subdomain</h4>
+                        <p class="text-sm text-textMuted">Scammers use subdomains like `login` or `secure-auth` to make the URL look official at a quick glance. The owner of the main domain controls all subdomains.</p>
+                    </div>
+
+                    <!-- Domain (The catch) -->
+                    <div class="url-card p-6 rounded-xl border-2 border-accentRed bg-red-50 shadow-md transition-all scale-105" id="card-domain">
+                        <h4 class="font-bold text-accentRed mb-2 flex items-center gap-2">&#9888; The Root Domain</h4>
+                        <p class="text-sm text-red-900">This is the critical part. Notice it's <strong>paypai</strong>, not <strong>paypal</strong>. This is a "lookalike" or typosquatting domain. You must always read the word directly to the left of the .com/.net/.org.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Psychology (Grid Layout) -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold font-serif mb-4">The Psychology of the Click</h2>
+                <p class="text-lg text-textMuted max-w-2xl mx-auto">
+                    Phishing is less about hacking computers and more about hacking humans. Attackers exploit cognitive biases and emotions to bypass your critical thinking.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-neutralBg p-8 rounded-2xl border border-borderSubtle hover:shadow-lg transition">
+                    <div class="text-4xl mb-4">&#9200;</div>
+                    <h3 class="text-xl font-bold mb-3">Artificial Urgency</h3>
+                    <p class="text-textMuted mb-4">"Your account will be suspended in 24 hours." This induces panic. When humans panic, the analytical part of the brain shuts down, prompting rash actions without verification.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-neutralBg p-8 rounded-2xl border border-borderSubtle hover:shadow-lg transition">
+                    <div class="text-4xl mb-4">&#128184;</div>
+                    <h3 class="text-xl font-bold mb-3">Greed & Curiosity</h3>
+                    <p class="text-textMuted mb-4">"You have a pending tax refund" or "Track your missed package." By offering a reward or creating an information gap, attackers lure victims into clicking just to 'see what it is'.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-neutralBg p-8 rounded-2xl border border-borderSubtle hover:shadow-lg transition">
+                    <div class="text-4xl mb-4">&#128110;</div>
+                    <h3 class="text-xl font-bold mb-3">Appeal to Authority</h3>
+                    <p class="text-textMuted mb-4">Emails masquerading as the CEO, HR department, or law enforcement force compliance. Employees are conditioned to follow orders from superiors rapidly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Presentation Slide Kit (Interactive Tabs) -->
+    <section id="presentation-kit" class="py-20 bg-textMain text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12">
+                <span class="text-accentOrange font-bold tracking-wider uppercase text-sm mb-2 block">For Speakers & Educators</span>
+                <h2 class="text-3xl md:text-5xl font-bold font-serif mb-6">Interactive Presentation Kit</h2>
+                <p class="text-gray-300 text-lg max-w-3xl">
+                    Standard security awareness presentations are often ignored. Use these interactive, high-engagement slide topics to make your next presentation listenable, active, and memorable. Click the tabs below to explore slide concepts.
+                </p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex overflow-x-auto no-scrollbar border-b border-gray-700 mb-8">
+                <button class="tab-btn active px-6 py-4 text-lg font-semibold border-b-4 border-accentBlue text-white whitespace-nowrap transition" data-target="slide1">
+                    Slide Topic 1: The "Spot the Fake" Game
+                </button>
+                <button class="tab-btn px-6 py-4 text-lg font-semibold border-b-4 border-transparent text-gray-400 hover:text-white whitespace-nowrap transition" data-target="slide2">
+                    Slide Topic 2: Anatomy of a Lookalike Domain
+                </button>
+                <button class="tab-btn px-6 py-4 text-lg font-semibold border-b-4 border-transparent text-gray-400 hover:text-white whitespace-nowrap transition" data-target="slide3">
+                    Slide Topic 3: The "Oops" Moment Simulation
+                </button>
+                <button class="tab-btn px-6 py-4 text-lg font-semibold border-b-4 border-transparent text-gray-400 hover:text-white whitespace-nowrap transition" data-target="slide4">
+                    Slide Topic 4: The 3-Second Rule
+                </button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="bg-gray-800 rounded-2xl p-8 border border-gray-700 min-h-[400px]">
+                
+                <!-- Content 1 -->
+                <div id="slide1" class="tab-content block">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold text-accentOrange mb-4">Topic: The "Spot the Fake" Interactive Challenge</h3>
+                            <p class="text-gray-300 text-lg mb-4"><strong>Concept:</strong> Ditch the bullet points. Put two seemingly identical emails side-by-side on the screen. Ask the audience to raise their hands or use polling software to vote on which one is the phishing attempt.</p>
+                            <h4 class="font-semibold text-white mb-2">Why it makes the presentation active:</h4>
+                            <ul class="list-disc list-inside text-gray-300 space-y-2 mb-6">
+                                <li>Forces the audience to apply knowledge immediately.</li>
+                                <li>Creates a safe space to make mistakes.</li>
+                                <li>The "reveal" creates a memorable "Aha!" moment.</li>
+                            </ul>
+                            <h4 class="font-semibold text-white mb-2">Speaker Script Hook:</h4>
+                            <p class="italic text-gray-400 bg-gray-900 p-4 rounded border-l-4 border-accentBlue">"Look at the screen. One of these is a standard HR request, the other will compromise our entire network. You have 10 seconds. Who thinks the left is fake? Raise your hands."</p>
+                        </div>
+                        <div class="md:w-1/3 bg-gray-900 rounded-xl p-6 flex flex-col justify-center items-center text-center border border-gray-700">
+
+                            <div class="text-5xl mb-4">&#128248;</div>
+                            <img src="/image/Hooked in the Server Abyss (AI).jpg" alt="img">
+                            <p class="text-sm text-gray-400"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content 2 -->
+                <div id="slide2" class="tab-content hidden">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold text-accentBlue mb-4">Topic: Anatomy of a Lookalike Domain</h3>
+                            <p class="text-gray-300 text-lg mb-4"><strong>Concept:</strong> Focus solely on the URL bar. Walk the audience through how to read a domain name from right to left, isolating the crucial 'Root Domain'.</p>
+                            <h4 class="font-semibold text-white mb-2">Why it makes the presentation active:</h4>
+                            <ul class="list-disc list-inside text-gray-300 space-y-2 mb-6">
+                                <li>Demystifies technical jargon (Subdomain, TLD).</li>
+                                <li>Interactive element: show a URL, have the audience shout out the actual domain owner.</li>
+                                <li>Addresses the dangerous myth that a padlock icon = safe.</li>
+                            </ul>
+                            <h4 class="font-semibold text-white mb-2">Speaker Script Hook:</h4>
+                            <p class="italic text-gray-400 bg-gray-900 p-4 rounded border-l-4 border-accentOrange">"We've been taught to look for the padlock. Let's forget that for a minute. Let me show you how a hacker reads a web address, and how they trick your eyes using simple subdomains."</p>
+                        </div>
+                        <div class="md:w-1/3 bg-gray-900 rounded-xl p-6 flex flex-col justify-center items-center text-center border border-gray-700">
+                            <div class="text-5xl mb-4">&#128269;</div>
+                            <h4 class="font-bold text-white mb-2">Visual Suggestion</h4>
+                            <p class="text-sm text-gray-400">Large, oversized URL text. Use animations to fade out the subdomains and TLDs, leaving only the deceptive root domain glowing red on the screen.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content 3 -->
+                <div id="slide3" class="tab-content hidden">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold text-accentRed mb-4">Topic: The "Oops" Moment Simulation</h3>
+                            <p class="text-gray-300 text-lg mb-4"><strong>Concept:</strong> A walk-through of exactly what happens *after* someone clicks a malicious link or enters credentials. Break down the attack chain.</p>
+                            <h4 class="font-semibold text-white mb-2">Why it makes the presentation active:</h4>
+                            <ul class="list-disc list-inside text-gray-300 space-y-2 mb-6">
+                                <li>Builds a narrative story rather than listing rules.</li>
+                                <li>Shows the real-world consequences (data exfiltration, ransomware).</li>
+                                <li>Crucially, teaches the audience the exact immediate steps to take if they *do* fall for it (Report, Disconnect).</li>
+                            </ul>
+                            <h4 class="font-semibold text-white mb-2">Speaker Script Hook:</h4>
+                            <p class="italic text-gray-400 bg-gray-900 p-4 rounded border-l-4 border-safeGreen">"Okay, so you clicked it. The fake login page took your password. You have that sinking feeling in your stomach. What happens in the next 60 seconds on the hacker's end? And more importantly, what do you do right now?"</p>
+                        </div>
+                        <div class="md:w-1/3 bg-gray-900 rounded-xl p-6 flex flex-col justify-center items-center text-center border border-gray-700">
+                            <div class="text-5xl mb-4">&#9888;</div>
+                            <h4 class="font-bold text-white mb-2">Visual Suggestion</h4>
+                            <p class="text-sm text-gray-400">A timeline or flowchart graphic showing the hacker obtaining the credential, testing it, and accessing systems. Followed by a massive "REPORT TO IT" action button graphic.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content 4 -->
+                <div id="slide4" class="tab-content hidden">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold text-safeGreen mb-4">Topic: The S.T.O.P. 3-Second Rule</h3>
+                            <p class="text-gray-300 text-lg mb-4"><strong>Concept:</strong> Give the audience a simple, memorable acronym or rule to apply every single time an email asks them to take an action.</p>
+                            <h4 class="font-semibold text-white mb-2">Why it makes the presentation active:</h4>
+                            <ul class="list-disc list-inside text-gray-300 space-y-2 mb-6">
+                                <li>Provides an actionable takeaway framework.</li>
+                                <li>Combats the "Urgency" psychology tactic effectively.</li>
+                                <li>Can be practiced in the room (e.g., "Let's apply the 3-second rule to this next slide").</li>
+                            </ul>
+                            <h4 class="font-semibold text-white mb-2">Speaker Script Hook:</h4>
+                            <p class="italic text-gray-400 bg-gray-900 p-4 rounded border-l-4 border-gray-400">"Hackers rely on you moving fast. We are going to train ourselves to be slightly slower. Before you click any link that causes an emotion—fear, greed, or urgency—I want you to take your hand off the mouse for exactly three seconds."</p>
+                        </div>
+                        <div class="md:w-1/3 bg-gray-900 rounded-xl p-6 flex flex-col justify-center items-center text-center border border-gray-700">
+                            <div class="text-5xl mb-4">&#9200;</div>
+                            <h4 class="font-bold text-white mb-2">Visual Suggestion</h4>
+                            <p class="text-sm text-gray-400">A large visual timer graphic. Bold acronym breakdown (e.g., Sender, Tone, Object/Link, Protocol). High contrast, minimalist slide design.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black text-gray-400 py-12 text-center border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center">
+            <span class="text-xl font-bold text-accentBlue mb-4">&#127907; DecodeTheHook</span>
+            <p class="mb-4 text-sm max-w-md">Dedicated to empowering individuals through interactive cybersecurity education. Recognize the bait, protect your data.</p>
+            <p class="text-xs">&copy; 2026 Cybersecurity Interactive Concepts. All simulated data for educational purposes. By G.k and V.A</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // 1. Chart.js Initialization (The Threat Landscape)
+            const ctx = document.getElementById('phishingTrendChart').getContext('2d');
+            
+            // Contextual text explaining what this chart means
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#4B5563';
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['2019', '2020', '2021', '2022', '2023', '2024'],
+                    datasets: [{
+                        label: 'Phishing Attacks Detected (Millions)',
+                        data: [1.2, 2.1, 3.5, 4.7, 6.2, 8.1],
+                        backgroundColor: [
+                            'rgba(37, 99, 235, 0.5)', // Blue
+                            'rgba(37, 99, 235, 0.6)',
+                            'rgba(37, 99, 235, 0.7)',
+                            'rgba(249, 115, 22, 0.8)', // Orange warn
+                            'rgba(239, 68, 68, 0.9)', // Red alert
+                            'rgba(220, 38, 38, 1)'    // Dark Red
+                        ],
+                        borderColor: [
+                            'rgb(37, 99, 235)',
+                            'rgb(37, 99, 235)',
+                            'rgb(37, 99, 235)',
+                            'rgb(249, 115, 22)',
+                            'rgb(239, 68, 68)',
+                            'rgb(220, 38, 38)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL for chart container adherence
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#1F2937',
+                            padding: 12,
+                            titleFont: { size: 14, family: 'Inter' },
+                            bodyFont: { size: 14, family: 'Inter' },
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' Million Attacks';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#E5E7EB',
+                                drawBorder: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Volume (Millions)',
+                                font: { weight: 'bold' }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+
+            // 2. Interactive Email Anatomy Logic
+            const emailFlags = {
+                sender: {
+                    title: "Suspicious Sender Address",
+                    icon: "&#128231;",
+                    desc: "The display name says 'Security Team', but the actual email address is <strong>alerts@paypa1-security-update.com</strong>. Scammers use numbers ('1' instead of 'l') or extra words to trick your eyes.",
+                    tip: "Always click or hover over the sender's name to reveal the true email address."
+                },
+                greeting: {
+                    title: "Generic Greeting",
+                    icon: "&#128100;",
+                    desc: "Legitimate organizations that hold your account usually address you by your full name. Scammers send millions of emails at once, so they use generic terms like 'Dear Customer'.",
+                    tip: "Be wary of emails that don't know who you are, yet claim there is an issue with 'your' account."
+                },
+                urgency: {
+                    title: "Fabricated Urgency",
+                    icon: "&#9200;",
+                    desc: "Phrases like 'suspended in 24 hours' or 'immediately' are designed to trigger panic. When you panic, you rush, and when you rush, you overlook red flags.",
+                    tip: "Take a breath. Legitimate organizations rarely demand immediate action without prior notice."
+                },
+                link: {
+                    title: "Malicious Call to Action",
+                    icon: "&#128279;",
+                    desc: "The button says 'Verify Account', but clicking it will take you to a fake login page designed to steal your password. It might look exactly like the real site.",
+                    tip: "Never click links in unexpected security alerts. Instead, open a browser manually and type in the company's real website (e.g., paypal.com) to check your account."
+                },
+                attachment: {
+                    title: "Dangerous Attachment",
+                    icon: "&#128206;",
+                    desc: "An unexpected .zip file or macro-enabled document (.docm) often contains malware or ransomware. They claim it's an invoice to make you curious.",
+                    tip: "Never open an attachment you weren't expecting, even if it appears to come from someone you know."
+                }
+            };
+
+            const highlightElements = document.querySelectorAll('.email-highlight');
+            const defaultAnalysis = document.getElementById('default-analysis');
+            const activeAnalysis = document.getElementById('active-analysis');
+            
+            const aTitle = document.getElementById('analysis-title');
+            const aDesc = document.getElementById('analysis-desc');
+            const aTip = document.getElementById('analysis-tip');
+            const aIcon = document.getElementById('analysis-icon');
+
+            highlightElements.forEach(el => {
+                el.addEventListener('click', function() {
+                    // Remove active class from all
+                    highlightElements.forEach(h => h.classList.remove('active'));
+                    // Add to clicked
+                    this.classList.add('active');
+
+                    const flagKey = this.getAttribute('data-flag');
+                    const data = emailFlags[flagKey];
+
+                    // Transition out default, transition in active
+                    defaultAnalysis.classList.add('hidden');
+                    defaultAnalysis.classList.remove('flex');
+                    
+                    activeAnalysis.classList.remove('hidden');
+                    activeAnalysis.classList.add('flex');
+                    
+                    // Small delay for fade effect (using CSS opacity)
+                    setTimeout(() => {
+                        activeAnalysis.classList.remove('opacity-0');
+                        activeAnalysis.classList.add('opacity-100');
+                    }, 50);
+
+                    // Populate data
+                    aIcon.innerHTML = data.icon;
+                    aTitle.textContent = data.title;
+                    aDesc.innerHTML = data.desc;
+                    aTip.innerHTML = `<strong>Pro Tip:</strong> ${data.tip}`;
+                });
+            });
+
+
+            // 3. Interactive URL Anatomy Logic
+            const urlParts = document.querySelectorAll('.url-part');
+            const urlCards = document.querySelectorAll('.url-card');
+
+            urlParts.forEach(part => {
+                part.addEventListener('mouseenter', function() {
+                    const targetId = this.getAttribute('data-target');
+                    
+                    // Reset all
+                    urlParts.forEach(p => p.classList.remove('bg-gray-200'));
+                    urlCards.forEach(c => {
+                        c.classList.remove('ring-4', 'ring-accentBlue', 'scale-105', 'shadow-xl');
+                        // if not the default red one, reset to neutral
+                        if(c.id !== 'card-domain') {
+                            c.classList.add('bg-neutralSurface');
+                            c.classList.remove('bg-blue-50');
+                        }
+                    });
+
+                    // Highlight active
+                    this.classList.add('bg-gray-200');
+                    const targetCard = document.getElementById(`card-${targetId}`);
+                    if(targetCard) {
+                        targetCard.classList.add('ring-4', 'ring-accentBlue', 'scale-105', 'shadow-xl');
+                        if(targetCard.id !== 'card-domain') {
+                            targetCard.classList.remove('bg-neutralSurface');
+                            targetCard.classList.add('bg-blue-50');
+                        }
+                    }
+                });
+
+                part.addEventListener('mouseleave', function() {
+                    // We can leave this empty to keep the last hovered highlighted, 
+                    // or reset. Let's keep it highlighted for better mobile experience.
+                });
+            });
+
+
+            // 4. Presentation Kit Tab Logic
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+
+                    // Reset buttons
+                    tabBtns.forEach(b => {
+                        b.classList.remove('border-accentBlue', 'text-white', 'active');
+                        b.classList.add('border-transparent', 'text-gray-400');
+                    });
+
+                    // Activate button
+                    this.classList.remove('border-transparent', 'text-gray-400');
+                    this.classList.add('border-accentBlue', 'text-white', 'active');
+
+                    // Hide all contents
+                    tabContents.forEach(content => {
+                        content.classList.remove('block');
+                        content.classList.add('hidden');
+                    });
+
+                    // Show target content
+                    document.getElementById(target).classList.remove('hidden');
+                    document.getElementById(target).classList.add('block');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
